@@ -4,6 +4,9 @@ import type { CatalogData, Chapter, Phrase, UnitGroup } from '../types.ts';
 
 const PHRASE_WITH_AUDIO_RE = /^(\d+)\.\s+(.+?)\s+—\s+\[🔊\]\(<([^>]+)>\)$/;
 const PHRASE_WITHOUT_AUDIO_RE = /^(\d+)\.\s+(.+?)\s+—\s+\(([^)]+)\)$/;
+const JYUTPING_RE = /^-\s+\*\*Jyutping:\*\*\s+(.+)$/i;
+const RU_RE = /^-\s+\*\*RU:\*\*\s+(.+)$/i;
+const EN_RE = /^-\s+\*\*EN:\*\*\s+(.+)$/i;
 
 const UNIT_TOPIC_NAMES: Record<string, string> = {
   A001: '日常问候',
@@ -98,6 +101,7 @@ export function parseLessonMarkdown(
   let rawTitle = chapterId.replace(/^\d+_/, '');
   const phrases: Phrase[] = [];
   const unitMap = new Map<string, UnitGroup>();
+  let currentPhrase: Phrase | null = null;
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
@@ -105,6 +109,7 @@ export function parseLessonMarkdown(
 
     if (line.startsWith('# ')) {
       rawTitle = line.slice(2).trim();
+      currentPhrase = null;
       continue;
     }
 
@@ -133,18 +138,23 @@ export function parseLessonMarkdown(
         }
       }
 
-      phrases.push({
+      const phrase: Phrase = {
         id: `${chapterId}-${index}`,
         chapterId,
         chapterTitle: formatChapterTitle(rawTitle),
         index,
         text,
+        jyutping: null,
+        ru: null,
+        en: null,
         unitCode: unit.code,
         unitLabel: unit.label,
         audioFile,
         audioUrl,
         hasAudio,
-      });
+      };
+      phrases.push(phrase);
+      currentPhrase = phrase;
       continue;
     }
 
@@ -152,18 +162,41 @@ export function parseLessonMarkdown(
     if (withoutAudio) {
       const index = Number.parseInt(withoutAudio[1], 10);
       const text = withoutAudio[2].trim();
-      phrases.push({
+      const phrase: Phrase = {
         id: `${chapterId}-${index}`,
         chapterId,
         chapterTitle: formatChapterTitle(rawTitle),
         index,
         text,
+        jyutping: null,
+        ru: null,
+        en: null,
         unitCode: null,
         unitLabel: null,
         audioFile: null,
         audioUrl: null,
         hasAudio: false,
-      });
+      };
+      phrases.push(phrase);
+      currentPhrase = phrase;
+      continue;
+    }
+
+    if (currentPhrase) {
+      const jyutpingMatch = line.match(JYUTPING_RE);
+      if (jyutpingMatch) {
+        currentPhrase.jyutping = jyutpingMatch[1].trim();
+        continue;
+      }
+      const ruMatch = line.match(RU_RE);
+      if (ruMatch) {
+        currentPhrase.ru = ruMatch[1].trim();
+        continue;
+      }
+      const enMatch = line.match(EN_RE);
+      if (enMatch) {
+        currentPhrase.en = enMatch[1].trim();
+      }
     }
   }
 

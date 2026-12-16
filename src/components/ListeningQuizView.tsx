@@ -214,13 +214,34 @@ export function ListeningQuizView({
               ) : (
                 <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
               )}
-              <div>
+              <div className="min-w-0">
                 <p
                   className={`text-sm font-semibold ${isCorrect ? 'text-teal-800' : 'text-red-700'}`}
                 >
                   {isCorrect ? '回答正确' : `正确答案：${question.target.text}`}
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">
+                {question.target.jyutping && (
+                  <p className="font-mono text-xs text-teal-800/90 mt-1 break-words">
+                    {question.target.jyutping}
+                  </p>
+                )}
+                {question.target.ru && (
+                  <p className="text-sm text-slate-700 mt-1 leading-snug">
+                    <span className="font-mono text-[11px] font-medium text-slate-400 mr-1.5 select-none">
+                      RU
+                    </span>
+                    {question.target.ru}
+                  </p>
+                )}
+                {question.target.en && (
+                  <p className="text-xs text-slate-500 mt-0.5 leading-snug">
+                    <span className="font-mono text-[11px] font-medium text-slate-400 mr-1.5 select-none">
+                      EN
+                    </span>
+                    {question.target.en}
+                  </p>
+                )}
+                <p className="text-xs text-slate-500 mt-1">
                   出处：{question.target.chapterTitle}
                   {question.target.unitLabel ? ` · ${question.target.unitLabel}` : ''}
                 </p>

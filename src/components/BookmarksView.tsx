@@ -75,13 +75,13 @@ export function BookmarksView({
               return (
                 <li
                   key={phrase.id}
-                  className="px-5 py-4 flex items-center gap-4 hover:bg-slate-50/80 transition-colors"
+                  className="px-5 py-4 flex items-start gap-4 hover:bg-slate-50/80 transition-colors"
                 >
                   <button
                     type="button"
                     onClick={() => onPlayPhrase(phrase)}
                     aria-label={isRowPlaying ? `暂停「${phrase.text}」` : `播放「${phrase.text}」`}
-                    className={`w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
+                    className={`mt-0.5 w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
                       isRowPlaying
                         ? 'bg-teal-700 text-white'
                         : 'bg-teal-50 text-teal-800 hover:bg-teal-700 hover:text-white'
@@ -96,7 +96,28 @@ export function BookmarksView({
 
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-medium text-slate-900">{phrase.text}</p>
-                    <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                    {phrase.jyutping && (
+                      <p className="font-mono text-xs text-teal-800/90 mt-0.5 leading-relaxed break-words">
+                        {phrase.jyutping}
+                      </p>
+                    )}
+                    {phrase.ru && (
+                      <p className="text-sm text-slate-700 mt-1.5 leading-snug">
+                        <span className="font-mono text-[11px] font-medium text-slate-400 mr-1.5 select-none">
+                          RU
+                        </span>
+                        {phrase.ru}
+                      </p>
+                    )}
+                    {phrase.en && (
+                      <p className="text-xs text-slate-500 mt-0.5 leading-snug">
+                        <span className="font-mono text-[11px] font-medium text-slate-400 mr-1.5 select-none">
+                          EN
+                        </span>
+                        {phrase.en}
+                      </p>
+                    )}
+                    <p className="text-xs text-slate-500 mt-1.5 tabular-nums">
                       {phrase.chapterTitle}
                       {phrase.unitLabel ? ` · ${phrase.unitLabel}` : ''}
                       {' · '}#{String(phrase.index).padStart(3, '0')}
@@ -105,7 +126,7 @@ export function BookmarksView({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0 mt-0.5">
                     <button
                       type="button"
                       onClick={() => onOpenFocusPhrase(phrase)}

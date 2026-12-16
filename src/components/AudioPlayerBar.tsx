@@ -48,6 +48,12 @@ export function AudioPlayerBar({
               <span>作答期间已隐藏原句文本</span>
             ) : (
               <>
+                {currentPhrase.jyutping && (
+                  <>
+                    <span className="font-mono text-teal-800/90">{currentPhrase.jyutping}</span>
+                    <span aria-hidden="true"> · </span>
+                  </>
+                )}
                 {currentPhrase.chapterTitle}
                 <span aria-hidden="true"> · </span>#{String(currentPhrase.index).padStart(3, '0')}
                 <span aria-hidden="true"> · </span>

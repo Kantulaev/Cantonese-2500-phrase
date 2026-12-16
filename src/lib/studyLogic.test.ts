@@ -15,6 +15,9 @@ const samplePhrases: Phrase[] = [
     chapterTitle: '生活与社交',
     index: 1,
     text: '早晨',
+    jyutping: 'zou2 san4',
+    ru: 'Доброе утро.',
+    en: 'Good morning.',
     unitCode: 'A001',
     unitLabel: 'A001 日常问候',
     audioFile: 'A001-01早晨.m4a',
@@ -27,6 +30,9 @@ const samplePhrases: Phrase[] = [
     chapterTitle: '生活与社交',
     index: 2,
     text: '今日天气点呀',
+    jyutping: 'gam1 jat6 tin1 hei3 dim2 aa3',
+    ru: 'Как сегодня погода?',
+    en: 'How is the weather today?',
     unitCode: 'A005',
     unitLabel: 'A005 天气寒暄',
     audioFile: 'A005-02.m4a',
@@ -39,6 +45,9 @@ const samplePhrases: Phrase[] = [
     chapterTitle: '生活与社交',
     index: 3,
     text: '唔使客气',
+    jyutping: 'm4 sai2 haak3 hei3',
+    ru: 'Не за что.',
+    en: 'You are welcome.',
     unitCode: 'A001',
     unitLabel: 'A001 日常问候',
     audioFile: null,
@@ -51,6 +60,9 @@ const samplePhrases: Phrase[] = [
     chapterTitle: '生活与社交',
     index: 4,
     text: '好耐冇见',
+    jyutping: 'hou2 noi6 mou5 gin3',
+    ru: 'Давно не виделись.',
+    en: 'Long time no see.',
     unitCode: 'A003',
     unitLabel: 'A003 久别重逢',
     audioFile: 'A003-01.m4a',
@@ -63,6 +75,9 @@ const samplePhrases: Phrase[] = [
     chapterTitle: '生活与社交',
     index: 5,
     text: '祝你一路顺风',
+    jyutping: 'zuk1 nei5 jat1 lou6 seon6 fung1',
+    ru: 'Желаю вам счастливого пути.',
+    en: 'Have a safe trip.',
     unitCode: 'A017',
     unitLabel: 'A017 道别祝福',
     audioFile: 'A017-09.m4a',
@@ -71,7 +86,7 @@ const samplePhrases: Phrase[] = [
   },
 ];
 
-test('filterPhrases filters by query, audio availability, unit, mastered, and bookmarked', () => {
+test('filterPhrases filters by Cantonese, Jyutping, RU, EN query, audio availability, unit, mastered, and bookmarked', () => {
   const mastered = new Set(['c1-1']);
   const bookmarked = new Set(['c1-2']);
 
@@ -85,6 +100,42 @@ test('filterPhrases filters by query, audio availability, unit, mastered, and bo
       bookmarkedIds: bookmarked,
     }).length,
     1,
+  );
+
+  assert.equal(
+    filterPhrases({
+      phrases: samplePhrases,
+      query: 'zou2 san4',
+      filter: 'all',
+      unitCode: null,
+      masteredIds: mastered,
+      bookmarkedIds: bookmarked,
+    })[0].id,
+    'c1-1',
+  );
+
+  assert.equal(
+    filterPhrases({
+      phrases: samplePhrases,
+      query: 'погода',
+      filter: 'all',
+      unitCode: null,
+      masteredIds: mastered,
+      bookmarkedIds: bookmarked,
+    })[0].id,
+    'c1-2',
+  );
+
+  assert.equal(
+    filterPhrases({
+      phrases: samplePhrases,
+      query: 'safe trip',
+      filter: 'all',
+      unitCode: null,
+      masteredIds: mastered,
+      bookmarkedIds: bookmarked,
+    })[0].id,
+    'c1-5',
   );
 
   assert.equal(

@@ -3,12 +3,14 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  EyeOff,
   Gauge,
   Pause,
   Play,
   Repeat,
 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Chapter, Phrase } from '../types';
 
 interface FocusStudyViewProps {
@@ -46,6 +48,7 @@ export function FocusStudyView({
   onToggleBookmark,
   onToggleMastered,
 }: FocusStudyViewProps) {
+  const [showTranslations, setShowTranslations] = useState(true);
   const total = chapter.phrases.length;
   const safeIndex = Math.min(Math.max(0, focusIndex), Math.max(0, total - 1));
   const phrase = chapter.phrases[safeIndex];
@@ -77,6 +80,9 @@ export function FocusStudyView({
       } else if (e.key.toLowerCase() === 'r') {
         e.preventDefault();
         onPlayPhrase(phrase);
+      } else if (e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        setShowTranslations((prev) => !prev);
       }
     };
 
@@ -120,13 +126,33 @@ export function FocusStudyView({
               {phrase.hasAudio ? '本地原声录音' : '粤语语音合成'}
             </span>
           </div>
-          <div className="font-mono">
-            {safeIndex + 1} / {total}
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setShowTranslations((prev) => !prev)}
+              aria-pressed={showTranslations}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-teal-800 transition-colors whitespace-nowrap"
+            >
+              {showTranslations ? (
+                <>
+                  <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>隐藏译文</span>
+                </>
+              ) : (
+                <>
+                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>显示译文</span>
+                </>
+              )}
+            </button>
+            <div className="font-mono">
+              {safeIndex + 1} / {total}
+            </div>
           </div>
         </div>
 
         {/* Main featured Cantonese phrase */}
-        <div className="py-12 sm:py-16 text-center max-w-3xl mx-auto">
+        <div className="py-10 sm:py-14 text-center max-w-3xl mx-auto">
           <p className="font-mono text-xs text-slate-400 tabular-nums mb-4">
             第 {String(phrase.index).padStart(3, '0')} 句
           </p>
@@ -134,8 +160,35 @@ export function FocusStudyView({
             {phrase.text}
           </h1>
 
+          {phrase.jyutping && (
+            <p className="mt-4 font-mono text-sm sm:text-base text-teal-700 leading-relaxed break-words">
+              {phrase.jyutping}
+            </p>
+          )}
+
+          {showTranslations && (phrase.ru || phrase.en) && (
+            <div className="mt-6 pt-5 border-t border-slate-100 max-w-2xl mx-auto space-y-2">
+              {phrase.ru && (
+                <p className="text-base sm:text-lg text-slate-800 leading-relaxed">
+                  <span className="font-mono text-xs font-medium text-slate-400 mr-2 select-none">
+                    RU
+                  </span>
+                  {phrase.ru}
+                </p>
+              )}
+              {phrase.en && (
+                <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
+                  <span className="font-mono text-xs font-medium text-slate-400 mr-2 select-none">
+                    EN
+                  </span>
+                  {phrase.en}
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Primary playback controls */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => onTogglePlayPause(phrase)}
@@ -246,7 +299,7 @@ export function FocusStudyView({
         </div>
 
         <p className="mt-5 text-center text-xs text-slate-400 hidden sm:block">
-          快捷键：空格键播放或暂停 · 左右方向键切换词句 · R 键重听本句
+          快捷键：空格键播放或暂停 · 左右方向键切换词句 · R 键重听本句 · T 键切换译文
         </p>
       </div>
     </section>

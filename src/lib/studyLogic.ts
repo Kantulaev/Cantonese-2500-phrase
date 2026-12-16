@@ -35,7 +35,8 @@ export function filterPhrases({
     }
 
     if (normalizedQuery) {
-      const haystack = `${phrase.text} ${phrase.unitLabel ?? ''} ${phrase.chapterTitle}`.toLowerCase();
+      const haystack =
+        `${phrase.text} ${phrase.jyutping ?? ''} ${phrase.ru ?? ''} ${phrase.en ?? ''} ${phrase.unitLabel ?? ''} ${phrase.chapterTitle}`.toLowerCase();
       if (!haystack.includes(normalizedQuery)) {
         return false;
       }

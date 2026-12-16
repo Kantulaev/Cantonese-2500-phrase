@@ -4,6 +4,8 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  EyeOff,
   Pause,
   Play,
   Search,
@@ -52,6 +54,7 @@ export function LibraryView({
   const [searchAllChapters, setSearchAllChapters] = useState(false);
   const [filter, setFilter] = useState<PhraseFilter>('all');
   const [selectedUnit, setSelectedUnit] = useState<string | null>(null);
+  const [showTranslations, setShowTranslations] = useState(true);
   const [page, setPage] = useState(1);
 
   const effectiveUnit =
@@ -141,7 +144,11 @@ export function LibraryView({
                   setQuery(e.target.value);
                   setPage(1);
                 }}
-                placeholder={searchAllChapters ? '搜索全部 8 册中的粤语词句…' : '搜索本册粤语词句…'}
+                placeholder={
+                  searchAllChapters
+                    ? '搜索全部 8 册（粤语 / 粤拼 / 俄语 / 英语）…'
+                    : '搜索本册（粤语 / 粤拼 / 俄语 / 英语）…'
+                }
                 className="w-full h-10 pl-10 pr-9 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-teal-600 focus:outline-none"
               />
               {query && (
@@ -246,12 +253,29 @@ export function LibraryView({
 
       {/* Phrase list */}
       <div className="mt-5 bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500 tabular-nums">
+        <div className="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 tabular-nums">
           <span>
             当前显示 {filtered.length} 条结果
             {totalPages > 1 ? ` · 第 ${currentPage} / ${totalPages} 页` : ''}
           </span>
-          <span>点击朗读按钮即可试听</span>
+          <button
+            type="button"
+            onClick={() => setShowTranslations((prev) => !prev)}
+            aria-pressed={showTranslations}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-teal-800 transition-colors whitespace-nowrap"
+          >
+            {showTranslations ? (
+              <>
+                <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>隐藏俄英译文</span>
+              </>
+            ) : (
+              <>
+                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>显示俄英译文</span>
+              </>
+            )}
+          </button>
         </div>
 
         {pagePhrases.length === 0 ? (
@@ -286,7 +310,7 @@ export function LibraryView({
               return (
                 <li
                   key={phrase.id}
-                  className={`px-4 sm:px-5 py-3.5 flex items-center gap-3 sm:gap-4 transition-colors ${
+                  className={`px-4 sm:px-5 py-4 flex items-start gap-3 sm:gap-4 transition-colors ${
                     isCurrent ? 'bg-teal-50/50' : 'hover:bg-slate-50/80'
                   }`}
                 >
@@ -295,7 +319,7 @@ export function LibraryView({
                     type="button"
                     onClick={() => onPlayPhrase(phrase)}
                     aria-label={isRowPlaying ? `暂停「${phrase.text}」` : `播放「${phrase.text}」`}
-                    className={`w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
+                    className={`mt-0.5 w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
                       isRowPlaying
                         ? 'bg-teal-700 text-white'
                         : phrase.hasAudio
@@ -331,7 +355,34 @@ export function LibraryView({
                       </button>
                     </div>
 
-                    <div className="mt-1 pl-8 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                    {phrase.jyutping && (
+                      <p className="mt-0.5 pl-8 font-mono text-xs text-teal-800/90 leading-relaxed break-words">
+                        {phrase.jyutping}
+                      </p>
+                    )}
+
+                    {showTranslations && (phrase.ru || phrase.en) && (
+                      <div className="mt-1.5 pl-8 space-y-0.5">
+                        {phrase.ru && (
+                          <p className="text-sm text-slate-700 leading-snug">
+                            <span className="font-mono text-[11px] font-medium text-slate-400 mr-1.5 select-none">
+                              RU
+                            </span>
+                            {phrase.ru}
+                          </p>
+                        )}
+                        {phrase.en && (
+                          <p className="text-xs text-slate-500 leading-snug">
+                            <span className="font-mono text-[11px] font-medium text-slate-400 mr-1.5 select-none">
+                              EN
+                            </span>
+                            {phrase.en}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="mt-1.5 pl-8 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
                       {searchAllChapters && query.trim() && (
                         <>
                           <span>{phrase.chapterTitle}</span>
@@ -366,7 +417,7 @@ export function LibraryView({
                   </div>
 
                   {/* Row actions */}
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1 shrink-0 mt-0.5">
                     <button
                       type="button"
                       onClick={() => onOpenFocusPhrase(phrase)}

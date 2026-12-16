@@ -4,6 +4,9 @@ export interface Phrase {
   chapterTitle: string;
   index: number;
   text: string;
+  jyutping: string | null;
+  ru: string | null;
+  en: string | null;
   unitCode: string | null;
   unitLabel: string | null;
   audioFile: string | null;
